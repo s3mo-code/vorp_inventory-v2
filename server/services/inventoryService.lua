@@ -3281,8 +3281,8 @@ local InventoryService <const> = {
 				local itemAmount <const> = itemData:getCount()
 				local itemNeeded <const> = needed[itemName]
 
-				if itemNeeded and itemAmount >= itemNeeded then
-					found[itemName] = true
+				if itemNeeded and itemAmount >= itemNeeded and not found[itemName] then
+					found[itemName] = itemId
 					table.insert(idsToRemove, itemId)
 				end
 			end
@@ -3323,8 +3323,8 @@ local InventoryService <const> = {
 				end
 			end
 
-			for _, itemId in ipairs(idsToRemove) do
-				INVENTORY_API.MAIN.SUB_ITEM_BY_ID(source, itemId)
+			for itemName, itemId in pairs(found) do
+				INVENTORY_API.MAIN.SUB_ITEM_BY_ID(source, itemId, nil, nil, needed[itemName])
 			end
 
 			return cb(true)
